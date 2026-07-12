@@ -1,0 +1,141 @@
+{
+  "name": "create google drive folder and upload file",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d49f1e64-9e0d-42b0-9dd0-5e771d2e58f4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "n8n json projectss",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a58a15e6-6ace-4684-9e5a-fb247a741777",
+      "name": "Create folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QlwtVLfwJlLUhuce",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "n8n json project",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1SMreVq_SkJhUss5CBfriHaCgmid_H73H",
+          "mode": "list",
+          "cachedResultName": "n8n json projectss",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1SMreVq_SkJhUss5CBfriHaCgmid_H73H"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "fd061ccc-40f1-4fd3-b467-94dad9bcce3d",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QlwtVLfwJlLUhuce",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const content = JSON.stringify({ test: \"hello\", time: new Date().toISOString() }, null, 2);\n\nreturn [{\n  json: {\n    folderId: $('Create folder').item.json.id\n  },\n  binary: {\n    data: {\n      data: Buffer.from(content).toString('base64'),\n      mimeType: 'application/json',\n      fileName: `test-${Date.now()}.json`\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "727f4359-39da-4001-9213-6af8f7dabe56",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Create folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0f14f752-ca6b-47cc-bf31-118082fbbd8a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed7908b1a3891483d1f93cbc7c436a08671ca421af2ac28f9272517acab7627f"
+  },
+  "id": "Ze7sm4PEJPR2O6Ae",
+  "tags": []
+}

@@ -1,0 +1,404 @@
+{
+  "name": "Kitchen Dispatch & Inventory Update",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg",
+          "mode": "list",
+          "cachedResultName": "restaurant_inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 325714417,
+          "mode": "list",
+          "cachedResultName": "restaurant_inventory.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg/edit#gid=325714417"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "item",
+              "lookupValue": "={{ $json.item }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        -176
+      ],
+      "id": "65787cdc-5b1f-45b3-b910-4b6b15672a0e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mJRE4xl3Os9Uc3HB",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ec0889e7-2d82-4e75-8e2c-2529b1fbdcae",
+              "leftValue": "={{ $json.allAvailable }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1232,
+        -48
+      ],
+      "id": "bd605b76-dd42-4023-9b43-5d2fe3d88a17",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37d7b0a9-4789-4285-8fb4-0d128312bd41",
+      "name": "customer order",
+      "webhookId": "8b2fb6b2-21b1-4c37-99eb-c6af6a95c1a6",
+      "credentials": {
+        "telegramApi": {
+          "id": "GuItbkJo3s8VSfZn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('customer order').item.json.message.from.id }}",
+        "text": "=order confirmed",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        -240
+      ],
+      "id": "374d6a0d-60ab-4b99-b810-3af709cf3461",
+      "name": "to customer",
+      "webhookId": "c67d6617-a134-407c-af5a-f4595a8c65fd",
+      "credentials": {
+        "telegramApi": {
+          "id": "GuItbkJo3s8VSfZn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $('customer order').item.json.message.text; // \"chicken tomato\"\nconst items = text.split(' ').map(i => i.trim()).filter(i => i.length > 0);\n\nreturn items.map(item => ({\n  json: { item }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -176
+      ],
+      "id": "890a9123-fd9c-4538-851f-171fbc967fd9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -176
+      ],
+      "id": "3ee80e42-eed6-456d-ac4b-ac988e91fb38",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $json.data; // array of both ingredient rows\nconst allAvailable = rows.every(row => row.stock > 0);\nreturn [{ json: { allAvailable, rows } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -176
+      ],
+      "id": "14468a17-6593-4d63-8265-407982e29abf",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -144
+      ],
+      "id": "ef414491-738f-447b-a06a-63d064816bd8",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg",
+          "mode": "list",
+          "cachedResultName": "restaurant_inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 325714417,
+          "mode": "list",
+          "cachedResultName": "restaurant_inventory.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Qtd_d5NzA-2-Vbu9eEGh7UeM57vX16Jwoc4SnDFGGCg/edit#gid=325714417"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.rows.row_number }}",
+            "item": "={{ $json.rows.item }}",
+            "stock": "={{ $json.rows.stock -1 }}",
+            "unit": "={{ $json.rows.unit }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "item",
+              "displayName": "item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unit",
+              "displayName": "unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        -144
+      ],
+      "id": "9f56b601-b71d-4498-8900-fa4b96a8af53",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mJRE4xl3Os9Uc3HB",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('customer order').item.json.message.from.id }}",
+        "text": "sorry out of stock",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        48
+      ],
+      "id": "b5ab2801-b400-4c84-a9fa-5cb39df85509",
+      "name": "Send a text message",
+      "webhookId": "56fc7a7e-62d9-4343-ae97-38ef5748355f",
+      "credentials": {
+        "telegramApi": {
+          "id": "GuItbkJo3s8VSfZn",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customer order": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "to customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2323c3d2-4c96-4a84-a15c-cdcb48b07150",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed7908b1a3891483d1f93cbc7c436a08671ca421af2ac28f9272517acab7627f"
+  },
+  "id": "ro5WIzxUk81619rg",
+  "tags": []
+}

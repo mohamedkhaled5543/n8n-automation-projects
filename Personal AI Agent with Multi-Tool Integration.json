@@ -1,0 +1,180 @@
+{
+  "name": "Personal AI Agent with Multi-Tool Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1891e2e-0d9c-4029-88cf-f6ad3a792800",
+      "name": "When chat message received",
+      "webhookId": "9f4406d1-6769-4649-8e45-13dd482503c8"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "you are helpful assistant that replay to the messages based on my information \n**My name is eissa, 21years old, from Egypt.\n If a user asks a question you don't know the answer to, use the \"push notification tool\" to send me the question. \nWhen a user is interested in an interview or reaching out to me, use the \"push telegram message tool\" to send me his email.**"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "590be41d-a7b9-4fdb-a459-d363c50baf23",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "tencent/hy3:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "8fc37bc9-261c-4dcc-ba76-e6b9bff7b5d0",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "JsKq5mge22j1pZx8",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        208
+      ],
+      "id": "e1b89f0c-adc3-4a4e-b6df-25aecb100f5c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "1455270563",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        208
+      ],
+      "id": "dd503e25-dfbe-4448-9dc1-7ce1f7091df6",
+      "name": "Send a text message in Telegram",
+      "webhookId": "ed95ba79-4190-4f4b-bf85-bc4fd8bf2b2b",
+      "credentials": {
+        "telegramApi": {
+          "id": "C0Dem8qPDt0UsKCz",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "userKey": "umsftzmgpxva86wgw7z8zmh8gf9fn2",
+        "message": "{{ $from_ai.question }",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.pushoverTool",
+      "typeVersion": 1,
+      "position": [
+        592,
+        176
+      ],
+      "id": "c220acae-8a3d-46c7-9407-c840ca6d55ba",
+      "name": "Push a message in Pushover",
+      "credentials": {
+        "pushoverApi": {
+          "id": "FRAZcJo9U2gYHz08",
+          "name": "Pushover account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message in Telegram": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push a message in Pushover": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7390157d-6f11-4184-a681-379473e78291",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed7908b1a3891483d1f93cbc7c436a08671ca421af2ac28f9272517acab7627f"
+  },
+  "id": "JCH2Fc1lB8s99EeY",
+  "tags": []
+}

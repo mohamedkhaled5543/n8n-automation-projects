@@ -1,0 +1,210 @@
+{
+  "name": "email fetch via ai and send telegram summarize message",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5536e00a-52d3-4473-8987-c503b62fda52",
+      "name": "Get many messages",
+      "webhookId": "7ebc5995-8059-4387-a81c-8298035d77e5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "n0dNOtFdNl0Mcb0r",
+          "name": "Gmail account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant that look at my emails\nand answer to the questions i ask{{ $('When chat message received').item.json.chatInput }} \nand if the answer in the emailss you have read \nsend me a telegram message  that summarize the answer\nif the question is not in the emails ignore it and dont do anything\n{{ $json.data[0].snippet }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        784,
+        0
+      ],
+      "id": "ecf87266-9e15-4671-9c89-1d046349a310",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "tencent/hy3:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        720,
+        160
+      ],
+      "id": "ad1c8051-ee95-4995-88ad-ee3e818e3553",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "JsKq5mge22j1pZx8",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        864,
+        176
+      ],
+      "id": "5c6def88-6235-4535-87ca-cc0cb73b2083",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ae3e841-3862-4fb1-b536-d749f884107e",
+      "name": "When chat message received",
+      "webhookId": "97a211ac-8a47-4753-b107-887ba4f2916b"
+    },
+    {
+      "parameters": {
+        "chatId": "1455270563",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        160
+      ],
+      "id": "28da0330-b70b-4caf-9087-d91b13ac972f",
+      "name": "Send a text message in Telegram",
+      "webhookId": "d8b4ba91-05dd-4931-bef7-e9992f3409af",
+      "credentials": {
+        "telegramApi": {
+          "id": "C0Dem8qPDt0UsKCz",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "9cb90ce2-d4da-46dd-b5ba-a753c5d3cbc5",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message in Telegram": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f019ab88-c8b1-4e50-97f5-5172c1b53458",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed7908b1a3891483d1f93cbc7c436a08671ca421af2ac28f9272517acab7627f"
+  },
+  "id": "mSqEY0lvpYHZhgy7",
+  "tags": []
+}

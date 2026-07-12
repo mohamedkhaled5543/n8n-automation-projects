@@ -1,0 +1,242 @@
+{
+  "name": "sentiment analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "feedback",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "enter your feedback"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "30d843ca-877d-437f-ad4c-537f4ece5061",
+      "name": "On form submission",
+      "webhookId": "e1c82ec8-16c0-43e2-8144-3f3d82ecd845"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['enter your feedback'] }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are highly intelligent and accurate sentiment analyzer. Analyze the sentiment of the provided text. Categorize it into one of the following: {'positive','negative'}. Use the provided formatting instructions.\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        208,
+        0
+      ],
+      "id": "15943090-673b-438e-91e9-793b3a9a19e7",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "b9405519-02e6-4d7d-abb1-83c0acee7801",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "JsKq5mge22j1pZx8",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"state\": {\n\t\t\t\"type\": \"string\",\n          \"description\":\"positive or negative based on the sentiment analysis\"\n\t\t\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "30258b6c-102f-4e2f-be7b-a13faa14c4ca",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.state }}",
+                    "rightValue": "positive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ae5ee2c6-14ed-43d2-903c-b3fe1d65e0c6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "positive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4e2b0a48-41b3-49fe-abc2-f5e90a411e6c",
+                    "leftValue": "={{ $json.output.state }}",
+                    "rightValue": "negative",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "negative"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        0
+      ],
+      "id": "9d35e605-2bfe-42c8-9e9e-26938ad1a222",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('customer order').item.json.message.from.id }}",
+        "text": "=we got a negative feedback:\n{{ $('On form submission').item.json['enter your feedback'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        144
+      ],
+      "id": "456001af-a6af-4aae-9567-31327849f7a9",
+      "name": "Send a text message",
+      "webhookId": "c1f54208-4f72-4f77-bf43-8ba4bd05a9aa",
+      "credentials": {
+        "telegramApi": {
+          "id": "GuItbkJo3s8VSfZn",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fc4030c2-9ca9-41f6-a7a0-54bb62be4727",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed7908b1a3891483d1f93cbc7c436a08671ca421af2ac28f9272517acab7627f"
+  },
+  "id": "b8HzJOA1oih4heQP",
+  "tags": []
+}
